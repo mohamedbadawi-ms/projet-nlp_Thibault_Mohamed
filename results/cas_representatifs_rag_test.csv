@@ -1,0 +1,6 @@
+type,contract_id,category,predicted_start,predicted_end,annotated_spans,max_annotation_coverage,other_exact_category
+abstention_explicite,LohaCompanyltd_20191209_F-1_EX-10.16_11917878_EX-10.16_Supply Agreement,Document Name,,,"[[14, 29]]",,
+citation_hors_annotation,LohaCompanyltd_20191209_F-1_EX-10.16_11917878_EX-10.16_Supply Agreement,Governing Law,10985,11049,"[[10691, 10859]]",0.000000,Expiration Date
+couverture_partielle_sous_50,ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement,Affiliate License-Licensor,2525,2844,"[[2099, 2845]]",0.427614,
+exact,RMRGROUPINC_01_22_2020-EX-99.1-JOINT FILING AGREEMENT,Document Name,13,35,"[[13, 35]]",1.000000,
+citation_sans_annotation,RMRGROUPINC_01_22_2020-EX-99.1-JOINT FILING AGREEMENT,Effective Date,13,35,[],,Document Name

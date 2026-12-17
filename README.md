@@ -14,7 +14,7 @@ Dans quelle mesure un classifieur classique, un Transformer extractif et un syst
 
 CUAD (Contract Understanding Atticus Dataset) contient 510 contrats commerciaux anglophones et 41 catégories. L’archive officielle a été téléchargée dans `data/raw/cuad/` ; elle fournit `CUADv1.json`, `train_separate_questions.json` et `test.json`.
 
-L’exploration initiale de `CUADv1.json` donne 20 910 paires contrat-catégorie et 13 823 passages annotés. Parmi ces paires, 2 605 ont plusieurs passages réponse. Le nombre de passages annotés va de 27 à 777 selon la catégorie, donc les classes sont déséquilibrées. On conserve les 41 catégories comme périmètre initial et on analysera les classes rares séparément. Les partitions fournies contiennent 408 contrats d’entraînement et 102 contrats de test.
+L’exploration initiale de `CUADv1.json` donne 20 910 paires contrat-catégorie et 13 823 passages annotés. Parmi ces paires, 2 605 ont plusieurs passages réponse. Le nombre de passages annotés va de 27 à 2 554 selon la catégorie. Les catégories les plus représentées sont `Parties` (2 554) et `License Grant` (777). On conserve les 41 catégories et on analyse les classes rares séparément. Les partitions fournies contiennent 408 contrats d’entraînement et 102 contrats de test.
 
 Chaque contrat est représenté par un seul grand contexte, de 645 à 338 211 caractères (109 à 47 733 mots dans les données inspectées). Les passages annotés font en moyenne 41 mots ; le plus long en fait 479. Il faudra segmenter les contrats en fenêtres chevauchantes avant d’entraîner les modèles, puis vérifier au tokenizer que chaque passage réponse peut être couvert par une fenêtre.
 
@@ -110,7 +110,21 @@ L’analyse qualitative de validation a aussi relevé trois cas SVM : une clause
 
 Le SVM a été évalué une fois sur les 102 contrats officiels avec son réglage gelé sur validation (seuil 0, NMS 0,3) : F1 caractères macro **0,264**, micro **0,259**, rappel macro des passages à 50 % **43,8 %**, F1 bornes exactes **0**. Aucun paramètre n’a été choisi sur le test. Le résultat SVM est dans `results/svm_test_summary.csv` et les métriques par catégorie dans `results/svm_test_par_categorie.csv`.
 
-Le notebook [`12_evaluation_finale_test.ipynb`](notebooks/12_evaluation_finale_test.ipynb) applique les réglages gelés de LegalBERT et du RAG aux mêmes contrats test, puis compare les trois approches. Il utilise le modèle LegalBERT déjà sauvegardé dans Drive, l’export local `data/processed/legalbert_test_contracts.jsonl.gz` et le résumé SVM ci-dessus. Ne pas modifier les seuils ou le retriever après inspection des scores test.
+Le notebook [`12_evaluation_finale_test.ipynb`](notebooks/12_evaluation_finale_test.ipynb) a comparé les trois approches sur les mêmes 102 contrats et 2 643 passages annotés. LegalBERT utilise le seuil 2,953125 et une NMS de 0,45. Le RAG utilise le retriever dense MiniLM et transmet la première fenêtre à FLAN-T5. Les réglages ont été fixés sur validation avant l’évaluation finale.
+
+| Méthode | F1 caractères macro | Rappel micro des passages couverts à ≥50 % | F1 bornes exactes |
+|---|---:|---:|---:|
+| TF-IDF + SVM | 0,2643 | 60,69 % | 0,0000 |
+| LegalBERT QA | **0,3898** | **63,79 %** | **0,3025** |
+| RAG dense + FLAN-T5 | 0,0272 | 2,23 % | 0,0025 |
+
+LegalBERT obtient le meilleur F1 caractères macro et le meilleur F1 à bornes exactes. Sa précision macro au niveau des caractères reste à 29,7 %. Pour le RAG, la première fenêtre couvre au moins la moitié de 21,23 % des passages annotés. Ce rappel monte à 45,59 % parmi les cinq premières fenêtres. Sur les 4 182 requêtes, 2 242 sorties contiennent une citation vérifiée dans la fenêtre source (53,61 %). Le faible F1 du RAG montre que la vérification textuelle seule ne garantit pas la pertinence de la citation.
+
+Le [résumé local](results/comparaison_test_metriques_visibles.csv) reprend les métriques visibles dans Colab. L’export complet `comparaison_trois_methodes_test.csv`, les résultats par catégorie de LegalBERT et du RAG et les générations du RAG sont dans `MyDrive/projet_nlp_cuad/test_finale`.
+
+Les [figures de comparaison et d’analyse](results/figures/) accompagnent les résultats du projet.
+
+L’analyse du test s’appuie aussi sur les [scores de LegalBERT par catégorie](results/legalbert_test_par_categorie.csv) et sur des [cas RAG avec leurs positions dans CUAD](results/cas_representatifs_rag_test.csv). Les générations brutes restent dans Drive.
 
 ## Préparation LegalBERT question-réponse
 
@@ -149,4 +163,3 @@ Python, Jupyter ou Google Colab, scikit-learn et Hugging Face Transformers. Goog
 - notebooks/ : exploration, préparation, expériences et évaluation.
 - src/ : chargement, prétraitement et métriques réutilisables.
 - data/ : données locales, à exclure du dépôt Git.
-- report/ : rapport final.

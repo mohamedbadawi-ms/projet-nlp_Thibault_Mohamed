@@ -29,7 +29,7 @@ CUAD contient 510 contrats et 41 catégories. L’exploration a relevé :
 
 - 20 910 paires contrat-catégorie ;
 - 13 823 passages de réponse annotés, dont 2 605 paires contrat-catégorie ont plusieurs passages ;
-- de 27 à 777 passages annotés selon la catégorie, donc une forte inégalité de support ;
+- de 27 à 2 554 passages annotés selon la catégorie. `Parties` compte 2 554 passages et `License Grant` 777 ;
 - un seul très long contexte par contrat, plutôt que des paragraphes déjà découpés ;
 - contrats de 109 à 47 733 mots (médiane d’environ 5 006 mots) ;
 - annotations de 40 tokens en médiane avec le tokenizer LegalBERT, mais quelques passages sont beaucoup plus longs.
@@ -132,7 +132,7 @@ Une analyse qualitative de validation du SVM retient : clause de licence longue 
 
 Le SVM a ensuite été évalué sur les 102 contrats test, une seule fois, avec seuil 0 et NMS 0,3 gelés sur validation : F1 caractère macro 0,264, micro 0,259, rappel macro des passages à 50 % 43,8 %, F1 bornes exactes 0. `results/svm_test_summary.csv` et `results/svm_test_par_categorie.csv` contiennent les résultats.
 
-Le notebook `notebooks/12_evaluation_finale_test.ipynb` est prêt pour évaluer LegalBERT et le RAG sur le même test sans réglage supplémentaire : seuil LegalBERT 2,953125/NMS 0,45, retriever dense/top-1 pour RAG. Il faudra le lancer dans Colab avec `data/processed/legalbert_test_contracts.jsonl.gz` et `results/svm_test_summary.csv`.
+Le notebook `notebooks/12_evaluation_finale_test.ipynb` a été exécuté dans Colab sur le même jeu de test, avec les réglages fixés sur validation. Sur 2 643 passages annotés, les F1 caractères macro sont de 0,2643 pour le SVM, 0,3898 pour LegalBERT et 0,0272 pour le RAG. Les F1 à bornes exactes sont respectivement de 0,0000, 0,3025 et 0,0025. La recherche dense couvre au moins la moitié de 21,23 % des passages annotés dans sa première fenêtre et de 45,59 % parmi ses cinq premières fenêtres. FLAN-T5 reçoit la première fenêtre et produit une citation vérifiée dans la source pour 2 242 des 4 182 requêtes. Le résumé des métriques visibles est dans `results/comparaison_test_metriques_visibles.csv`. Les fichiers complets ont été enregistrés dans `MyDrive/projet_nlp_cuad/test_finale`.
 
 ## Contenu du dépôt
 
@@ -175,20 +175,17 @@ Ouvrir les notebooks dans l’ordre 01, 02, 03, 04, puis 05. Le tokenizer LegalB
 
 ## État d’avancement
 
-Le socle expérimental comprend maintenant deux approches évaluées sur validation : TF-IDF + SVM et LegalBERT extractif. La prochaine extension est le RAG recommandé par l’enseignante ; restent ensuite l’analyse des erreurs, une évaluation finale sur le test tenu à l’écart et le rapport.
+Les trois approches sont évaluées sur validation et sur le test officiel. L’analyse par catégorie pour LegalBERT et les exemples d’erreurs du RAG sont disponibles dans `results/`.
 
 | Partie attendue | État | Commentaire |
 |---|---|---|
 | Choisir le thème et la tâche | Fait | Sujet, corpus et sortie cible définis. |
-| Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
+| Préparer les données | Fait | Exploration, fenêtrage, étiquettes et partitions préparés. |
 | Première approche NLP | Référence et validation passage faites | SVM TF-IDF et réglages comparés ; recouvrement caractère et rappel de passage calculés sur validation. |
 | Deuxième approche différente | Fait | LegalBERT fine-tuné sur T4 et comparé au SVM sur validation. |
 | Troisième approche | Exécutée | RAG BM25/dense + FLAN-T5 évalué sur validation ; citations sourcées souvent mais faible pertinence CUAD. |
-| Comparer et évaluer | En cours | Trois méthodes sur validation ; SVM test fait, LegalBERT/RAG test à exécuter avec réglages gelés. |
-| Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
+| Comparer et évaluer | Fait | Trois méthodes comparées sur validation et sur le test officiel avec les réglages fixés sur validation. |
 
 ### Prochaines étapes recommandées
 
-1. Exécuter `notebooks/12_evaluation_finale_test.ipynb` dans Colab avec les deux fichiers indiqués.
-2. Ne pas retoucher les réglages après ouverture des métriques test ; les présenter comme résultat final.
-3. Ajouter une analyse de cas d’erreurs et rédiger le rapport en donnant une place centrale aux méthodes et limites.
+Si une analyse plus fine est souhaitée, exporter les positions des fenêtres récupérées par le RAG et celles des prédictions individuelles de LegalBERT. Les fichiers actuels permettent de mesurer les erreurs par catégorie pour LegalBERT et de vérifier les citations RAG face aux annotations.
